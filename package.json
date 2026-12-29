@@ -1,0 +1,62 @@
+{
+  "name": "video-note",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Local web tool for turning videos into editable learning notes.",
+  "main": "desktop/main.js",
+  "productName": "Video Note",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "desktop": "electron .",
+    "test:desktop": "electron . --desktop-smoke",
+    "predist": "node -e \"require('electron')\"",
+    "dist": "electron-builder --win nsis --x64",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "local.videonote.desktop",
+    "asar": false,
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "files": [
+      "*.js",
+      "!*.test.js",
+      "public/**/*",
+      "desktop/**/*",
+      "extension/**/*",
+      "ocr.ps1",
+      "overlay.ps1",
+      "paraformer.py",
+      "subtitle_ocr.py",
+      "data/ocr/**/*",
+      "data/paraformer/**/*",
+      "!**/__pycache__/**",
+      "!**/.env",
+      "!**/.env.*",
+      "data/whisper/Release/*.dll",
+      "data/whisper/Release/whisper-cli.exe",
+      "data/whisper/ggml-base.bin",
+      "data/tools/yt-dlp.exe"
+    ],
+    "compression": "normal",
+    "win": {
+      "icon": "desktop/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "ipaddr.js": "^2.5.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}

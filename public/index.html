@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Note · 视频内容记录</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/reader.css">
+  <link rel="stylesheet" href="/notes.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" data-icon="logo"></span><strong>Video Note</strong></div>
+      <small class="nav-label">工作空间</small>
+      <button class="nav-item active" title="项目库" data-view="library" data-icon="grid">项目库<span id="project-count">0</span></button>
+      <button class="nav-item" title="我的笔记" data-view="notes" data-icon="note">我的笔记</button>
+      <button class="nav-item" title="新建记录" data-view="new" data-icon="plus">新建记录</button>
+      <button class="nav-item" title="实时记录" data-view="live" data-icon="wave">实时记录</button>
+      <button class="nav-item" title="历史笔记" data-view="history" data-icon="history">历史笔记</button>
+      <button class="nav-item" title="设置" data-view="settings" data-icon="settings">设置</button>
+      <div class="sidebar-footer"><span class="status-dot"></span>本地工作区<br><small>数据保存在当前设备</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><h1 id="page-title">项目库</h1><div class="library-tools"><input hidden id="md-file" type="file" accept=".md,.markdown,text/markdown"><button class="secondary" id="read-md">打开 Markdown</button></div></header>
+      <section id="notes-view" class="view hidden">
+        <div class="book-list">
+          <div class="book-actions">
+            <button class="secondary" id="book-add">新建笔记本</button>
+            <button class="primary" id="book-new">新建笔记</button>
+          </div>
+          <button class="secondary" id="book-import" data-icon="video">收录视频笔记</button>
+          <input id="book-search" type="search" placeholder="搜索标题、正文或标签" aria-label="搜索标题、正文或标签">
+          <select id="book-scope" aria-label="筛选笔记"></select>
+          <div id="book-tree" aria-label="笔记本"></div>
+          <div class="book-caption"><small id="book-heading"></small></div>
+          <div id="book-items"></div>
+        </div>
+        <div id="book-empty"><h2>写下第一个想法</h2><p>无需导入视频，笔记会自动保存在本机。</p>
+          <button class="primary" id="book-start">开始写作</button></div>
+        <div id="book-page" hidden>
+          <div class="book-row">
+            <select id="book-folder" aria-label="所属笔记本" title="移动到笔记本"></select>
+            <button id="book-star"></button>
+            <button id="book-source">关联视频</button>
+            <button id="book-open" hidden>回看来源</button>
+            <button id="book-focus">专注</button>
+            <button id="book-export">导出 MD</button>
+            <button id="book-trash">回收</button>
+            <button id="book-purge" hidden>彻底删除</button>
+          </div>
+          <input id="book-title" aria-label="笔记标题" maxlength="200" placeholder="无标题笔记">
+          <div class="book-row">
+            <input id="book-tags" placeholder="添加标签，逗号分隔" maxlength="300" aria-label="标签">
+            <button id="book-template">模板</button><button id="book-map">关系图</button>
+            <button id="book-ai">AI 助写</button>
+            <div id="book-views" role="group" aria-label="正文显示方式">
+              <button id="book-preview" aria-controls="book-render">预览</button>
+              <button id="book-mode" aria-controls="book-rich">富文本编辑</button>
+              <button id="book-markdown" aria-controls="book-text" title="编辑 Markdown 源码">Markdown</button>
+            </div>
+          </div>
+          <div id="book-tools"></div>
+          <input id="book-file" hidden type="file" accept="image/png,image/jpeg,image/webp">
+          <div id="book-rich" class="nr-paper" hidden contenteditable="true" role="textbox" aria-label="富文本正文"></div>
+          <textarea hidden id="book-text" aria-label="笔记正文" placeholder="开始写作，或用上方工具插入 Markdown 格式…"></textarea>
+          <div id="book-render" class="nr-paper" hidden></div>
+          <div class="book-row"><small id="book-count"></small><button id="book-status" aria-live="polite" title="立即保存 (Ctrl+S)"></button></div>
+        </div>
+      </section>
+      <div id="book-menu" popover="auto" role="menu" aria-labelledby="book-menu-name">
+        <small id="book-menu-name"></small>
+        <button role="menuitem" tabindex="-1" id="book-menu-new">新建笔记</button>
+        <button role="menuitem" tabindex="-1" id="book-menu-child">新建子笔记本</button>
+        <button role="menuitem" tabindex="-1" id="book-menu-import">收录视频笔记</button>
+        <hr>
+        <button role="menuitem" tabindex="-1" id="book-rename">重命名</button>
+      </div>
+      <dialog id="book-dialog"><form><h2></h2><div id="book-fields"></div>
+        <p role="alert"></p><footer><button type="button" class="secondary">取消</button><button class="primary">确定</button></footer>
+      </form></dialog>
+      <section id="library-view" class="view">
+        <div class="hero-band">
+          <div><h2>边看视频，边记笔记</h2><p>实时转写、截图和随记，按时间线一起保存。</p>
+          <a href="/live.html" class="primary" data-icon="wave">开始实时记录</a>
+          <button class="secondary" id="quick-note" data-icon="note">写笔记</button></div>
+          <img src="/studio.svg" alt="">
+        </div>
+        <div class="section-head"><div><h3>最近记录</h3><p id="storage"></p></div>
+          <div class="filters"><label class="search-box" data-icon="search"><input id="search" type="search" aria-label="搜索记录标题" placeholder="搜索记录标题"></label>
+          <div class="segments"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="live">实时记录</button><button class="filter" data-filter="completed">已完成</button><button class="filter" data-filter="processing">处理中</button><button class="filter" data-filter="failed">失败</button></div></div></div>
+        <div id="project-grid" class="project-grid"></div>
+        <div id="empty-state" class="empty-state"><div class="empty-icon" data-icon="folder"></div><h3>还没有视频记录</h3><p></p><button class="secondary" id="empty-new" data-icon="import">导入视频</button></div>
+      </section>
+      <section id="new-view" class="view hidden">
+        <form id="new-form">
+          <div class="capture-panel">
+            <h2 data-icon="video">视频来源</h2>
+            <label>记录标题<input id="new-title" placeholder="例如：产品设计方法论">
+            </label>
+            <div class="source-tabs">
+              <button type="button" class="source-tab active" data-source="file">本地文件</button>
+              <button type="button" class="source-tab" data-source="url">视频链接</button>
+            </div>
+            <div id="file-source">
+              <label class="dropzone">
+                <input id="file-input" type="file" accept="video/*">
+                <span class="upload-icon">↑</span>
+                <strong>选择视频文件</strong>
+                <small>支持 MP4、MKV、WebM · 最大 2 GiB</small>
+              </label>
+            </div>
+            <div id="url-source" class="hidden">
+              <label>视频链接<input id="url-input" type="text" spellcheck="false" placeholder="粘贴抖音、B 站分享文案或视频链接">
+              </label>
+              <button type="button" class="text-button" id="parse-link">预览链接信息</button>
+              <div id="link-info" aria-live="polite"></div>
+              <p class="hint">抖音可粘贴整段分享文案，免登录读取公开作品。也支持 B 站（含 BV / av 号）、YouTube 和视频直链。媒体上限 2 GiB。</p>
+            </div>
+          </div>
+          <div class="capture-panel">
+            <h2 data-icon="note">字幕与转写</h2>
+            <label class="sub-file">配套字幕（可选 · UTF-8 SRT / VTT / BCC）<input type="file" id="sub-file" accept=".srt,.vtt,.bcc,.json">
+              <small>配置 AI 后会发送标题和字幕。长视频会分批整理并汇总，可能产生多次费用。</small>
+            </label>
+            <label class="sub-file">无可用字幕时
+              <select id="speech-language">
+                <option value="auto">本地转写 · 自动识别语言</option>
+                <option value="zh">本地转写 · 中文</option>
+                <option value="en">本地转写 · 英文</option>
+                <option value="off">跳过转写，手动记录</option>
+              </select>
+              <small id="speech-state"></small>
+            </label>
+          </div>
+          <div id="new-error" role="alert"></div>
+          <div class="dialog-actions">
+            <button type="button" id="cancel-new" class="secondary">返回项目库</button>
+            <button value="default" class="primary">开始处理 →</button>
+          </div>
+        </form>
+      </section>
+      <section id="history-view" class="view hidden">
+        <div class="history-toolbar">
+          <span id="storagePath"></span>
+          <button class="secondary" id="openRoot">打开目录 ↗</button>
+          <button class="secondary" id="reloadHistory">刷新</button>
+        </div>
+        <div id="noteBrowserHost"></div>
+      </section>
+      <section id="editor-view" class="view hidden">
+        <div class="editor-toolbar"><button class="back-button" id="back-library">← 返回项目库</button><div class="editor-actions"><button class="primary" id="read-note">阅读笔记</button><button class="secondary" id="collect-project">加入笔记本</button><button class="secondary" id="export-txt">↓ TXT</button><button class="secondary" id="export-md">↓ Markdown</button></div></div>
+        <div class="editor-layout"><div class="editor-main"><div class="editor-meta"><span class="pill" id="editor-status">已完成</span><span id="editor-source"></span></div><div class="draft-tools">
+<select id="template" aria-label="笔记模板"><option value="course">课程学习</option><option value="meeting">会议纪要</option><option value="brief">快速总结</option></select>
+<button id="extract" class="secondary">按章节摘录字幕</button><button id="draft" class="secondary">生成 AI 草稿</button><small>长视频会分批调用并汇总，可能产生多次费用。</small>
+</div>
+<input id="note-title" class="title-input"><label>内容摘要</label><textarea id="note-summary" class="summary-input"></textarea><div class="content-section"><div class="section-title"><h3>章节与要点</h3><button class="text-button" id="add-chapter">＋ 添加章节</button></div><div id="chapters"></div></div><div class="content-section"><h3>关键概念</h3><div id="concepts" class="tag-list"></div></div><div class="content-section"><h3>行动项</h3><div id="actions"></div></div><button class="primary save-button" id="save-note">保存修改</button></div><aside class="editor-side"><a id="original" target="_blank" rel="noreferrer" hidden><img id="cover" referrerpolicy="no-referrer" alt="">打开原视频 ↗</a><video id="player" controls preload="metadata"></video><p id="result"></p><div class="side-block"><h4>处理信息</h4><div class="info-row"><span>转写设置</span><strong id="info-language">自动识别</strong></div><div class="info-row"><span>时长</span><strong id="info-duration">--:--</strong></div><div class="info-row"><span>字幕片段</span><strong id="info-segments">0</strong></div></div><div class="side-block"><h4>关键帧</h4><div id="keyframes" class="keyframes"></div></div><div class="side-block"><div class="section-title"><h4 id="sub-title">原始字幕</h4><button class="text-button" id="export-srt">↓ SRT</button></div><div id="transcript" class="transcript"></div></div></aside></div>
+      </section>
+      <section id="settings-view" class="view hidden">
+        <div class="settings-panel"><p class="eyebrow cyan">CONNECTION</p><h2>云端 AI 设置</h2><p class="muted">支持 OpenAI 兼容接口。API Key 只保存在本机 data/settings.json。</p><label>Base URL<input id="setting-base" placeholder="https://api.openai.com/v1"></label><label>API Key<input id="setting-key" type="password" placeholder="sk-..."></label><label>模型名称<input id="setting-model" placeholder="gpt-4o-mini"></label><button class="primary" id="save-settings">保存设置</button><div id="settings-message" class="message"></div><div class="notice"><strong>本地处理说明</strong><p>优先使用导入的字幕，否则尝试提取首条内置字幕。没有字幕时可使用本机 Whisper 转写，也可在新建时跳过。</p></div></div></section>
+    </main>
+  </div>
+  <dialog id="draft-preview">
+    <div class="dialog-head"><h2>AI 草稿预览</h2></div>
+    <div class="nr-paper" id="draft-body"></div>
+    <div class="dialog-actions"><button class="secondary" id="discard">保留原笔记</button><button class="primary" id="apply">替换编辑内容</button></div>
+  </dialog>
+  <script src="/icons.js"></script>
+  <script src="/excerpt.js"></script>
+  <script src="/vendor/markdown-it.min.js"></script>
+  <script src="/reader.js"></script>
+  <script src="/note-content.js"></script>
+  <script src="/outline.js"></script>
+  <script src="/handout.js"></script>
+  <script src="/history-browser.js"></script>
+  <script src="/vendor/turndown.js"></script>
+  <script src="/vendor/turndown-plugin-gfm.js"></script>
+  <script src="/note-tools.js"></script>
+  <script src="/notes.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
+

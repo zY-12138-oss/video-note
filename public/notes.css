@@ -1,0 +1,89 @@
+#quick-note{margin:4px 0 4px 6px}
+.book-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.book-actions button{padding:8px 3px}
+#book-tree{overflow:auto;max-height:26%;flex-shrink:0}
+#book-tree:empty{display:none}
+#book-tree button{width:100%;text-align:left;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#535b78;background:transparent;padding:7px;border-radius:7px}
+#book-tree button:hover,#book-tree button[aria-current=true],#book-page .wiki{background:var(--tint);color:var(--cyan)}
+.book-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+#book-heading{overflow-wrap:anywhere}
+.book-branch{display:flex;align-items:center;border-radius:7px}
+#book-tree .book-branch:hover,#book-tree .book-branch:has([aria-current=true]){background:var(--tint)}
+#book-tree [data-folder]{min-width:0}
+#book-tree .book-more{flex:0 0 32px;padding:5px 0;text-align:center;font-weight:700;letter-spacing:1px;color:#727993}
+#book-tree .book-more:hover,#book-tree .book-more[aria-expanded=true]{background:#dedafa;color:var(--cyan)}
+#book-menu{position:fixed;inset:auto;margin:0;width:min(206px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px #24205026;background:white;color:var(--text)}
+#book-menu-name{display:block;padding:5px 10px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#book-menu hr{border:0;border-top:1px solid var(--line);margin:5px}
+#book-menu button{width:100%;display:block;background:none;color:inherit;border-radius:7px;padding:8px 10px;text-align:left}
+#book-menu button:hover,#book-menu button:focus-visible{background:var(--tint);color:var(--cyan);outline:none}
+#book-page #book-purge{color:var(--danger);background:#fff1f2}
+#book-page #book-purge:hover,#book-dialog.danger .primary{background:var(--danger);color:white}
+#book-tags{padding:4px 6px;font-size:13px;flex:1;min-width:120px}
+#book-tools{border-bottom:1px solid var(--line);padding:5px 0}
+#book-rich.nr-paper{margin:0;max-width:none;flex:1;overflow:auto;min-height:0;outline:none;padding:14px 0 60px;font-size:16px}
+#book-rich:empty:before{content:"开始写作，支持粘贴或拖入图片…";color:var(--muted);pointer-events:none}
+#book-rich input[type=checkbox]{width:auto;accent-color:var(--cyan)}
+#book-rich img,#book-render img{max-width:100%;max-height:60vh;object-fit:contain}
+#book-dialog{padding:24px;color:var(--text);max-height:88dvh}
+#book-dialog label{display:grid;gap:6px;margin:14px 0}
+#book-fields>div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;padding:10px;background:var(--panel2);margin:8px 0;border-radius:8px}
+#book-dialog footer{display:flex;justify-content:end;gap:10px;margin-top:16px}
+#book-dialog [role=alert]{color:var(--danger)}
+.note-graph{display:grid;grid-template-columns:40% 60%;align-items:center}
+.note-graph strong{background:var(--cyan);color:white;border-radius:10px;padding:10px}
+.note-graph>div{border-left:1px solid #bdb7f5;padding-left:12px;display:grid;gap:10px}
+.note-graph button{background:var(--tint);color:var(--cyan);text-align:left;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.editor-actions{flex-wrap:wrap}
+#notes-view{display:grid;grid-template-columns:clamp(216px,21vw,300px) minmax(0,1fr);height:max(540px,calc(100dvh - 124px));background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.book-list,#book-page{display:flex;flex-direction:column;min-height:0;min-width:0}
+.book-list{padding:18px 14px;gap:10px;background:#fafafe;border-right:1px solid var(--line)}
+#book-items{overflow:auto;color:var(--muted);padding-top:4px}
+#book-items button{display:block;width:100%;padding:13px;text-align:left;background:none;border-radius:10px;margin-bottom:4px;color:inherit}
+#book-items button:hover{background:#f1f1fa}
+#book-items button[aria-current=true]{background:var(--tint);box-shadow:inset 3px 0 #7669de}
+#book-items :is(strong,span,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#book-items strong{font-size:15px;color:var(--text)}
+#book-items span{margin:3px 0 7px;font-size:13px}
+#book-empty{place-self:center;text-align:center;padding:24px;max-width:100%;overflow-wrap:anywhere}
+#book-empty p{margin:12px 0 24px}
+#book-page{padding:10px clamp(14px,2.5vw,44px)}
+.book-row,#book-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.book-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.book-row:last-child{border:0;border-top:1px solid var(--line)}
+#book-page button{background:none;color:#525b76;padding:5px 8px;border-radius:6px;font-size:13px}
+#book-page button:hover{background:var(--tint);color:var(--cyan)}
+#book-page #book-status{color:var(--lime)}
+#book-page #book-trash:hover{color:var(--danger)}
+#book-folder{margin-right:auto;width:144px;font-size:13px;padding:5px 8px}
+#book-title,#book-text{outline:none;border:none;padding:16px 0}
+#book-title{font-size:clamp(22px,2vw,32px);font-weight:700;padding-bottom:6px}
+#book-status{margin-left:auto}
+#book-views{display:flex;align-items:center;gap:2px;margin-left:auto;padding:3px;background:#f1f2f8;border-radius:9px;max-width:100%;flex-wrap:wrap}
+#book-views button{white-space:nowrap;line-height:1.6}
+#book-views button[aria-pressed=true]{background:var(--cyan);color:white;font-weight:600;box-shadow:0 2px 4px #493db222}
+#book-page #book-text{font:15px/1.85 Consolas,"Microsoft YaHei",monospace;tab-size:4}
+@media(max-width:480px){
+  #book-views{width:100%;margin-top:4px}
+  #book-views button{flex:auto;padding-inline:4px;font-size:12px}
+}
+#book-tools button:nth-child(2){font-weight:800}
+#book-tools button:nth-child(3){font-style:italic}
+#book-render,#book-text{flex:1;min-height:0;width:100%;overflow:auto;resize:none;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif}
+#book-render{padding:16px 0 40px;max-width:none;margin:0}
+.book-focus :is(.sidebar,.topbar,.book-list){display:none}
+.book-focus .main{max-width:980px;padding:16px}
+.book-focus #notes-view{display:block;height:calc(100dvh - 32px)}
+.book-focus #book-page{height:100%}
+@media(max-width:760px){
+  #notes-view{display:flex;flex-direction:column;height:auto}
+  .book-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:0;padding:12px}
+  .book-actions,#book-tree,.book-caption{grid-column:1/-1}
+  #book-tree{max-height:84px}
+  #book-scope{max-width:100%}
+  #book-search,#book-items{grid-column:1/-1}
+  #book-scope{grid-column:2;grid-row:2}
+  #book-items{display:flex;max-height:112px}
+  #book-items button{max-width:180px;flex:none}
+  #book-page{height:max(560px,78dvh)}
+}

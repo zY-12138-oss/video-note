@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Video Note · 标签页记录",
+  "description": "将你选择的一个标签页的画面、声音与视频进度发送给本机 Video Note。",
+  "version": "0.3.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab","tabCapture","offscreen","scripting","storage"],
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_popup": "popup.html", "default_title": "Video Note · 标签页记录"}
+}

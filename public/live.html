@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实时记录 · Video Note</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+main{max-width:1480px;margin:auto;padding:3vw}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:24px}
+a,time,#state{color:var(--cyan)}
+.grid{display:grid;grid-template-columns:minmax(300px,30%) 1fr;gap:20px}
+section{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;min-width:0}
+video{width:100%;height:clamp(260px,52vh,680px);background:#050607;border-radius:9px;display:block;margin:16px 0}
+#log{height:58vh;overflow:auto;overflow-wrap:anywhere;padding-right:8px}
+#log article{border-top:1px solid var(--line);padding:12px 0;white-space:pre-wrap}
+img{display:block;width:100%;margin-top:6px;border-radius:6px}
+small,p{color:#a6b5bc}time{font:12px monospace;display:block;margin-bottom:6px}
+select,#title{background:#171c20;color:white;border:1px solid var(--line);padding:9px;border-radius:6px;width:auto}
+#title{font-size:18px;max-width:100%}
+#shot{background:var(--lime);color:#162007}
+#composer{display:grid;gap:7px;margin:8px 0 12px}
+#composer[hidden]{display:none}
+#composer .row{gap:6px}
+#composer textarea{width:100%;min-height:56px;resize:vertical;border:1px solid #42605f;background:#0c1416;color:white;padding:9px;border-radius:8px}
+#composer button,#composer select{padding:7px 10px}
+#memoAt{font-size:12px;color:var(--cyan);margin-right:auto}
+#log article.personal{margin:8px 0;padding:12px;border-left:3px solid var(--lime);border-radius:5px;background:#1b2825}
+#log article.personal time{color:var(--lime)}
+#log .reply{padding-top:8px;border-top:1px solid #47615e;margin-top:10px}
+#log .reference{white-space:normal;color:var(--cyan);background:transparent;border:0;text-align:left;display:block;padding:6px 0}
+#log time.jump{cursor:pointer;text-decoration:underline}
+#log article:target{outline:1px solid var(--cyan)}
+.floating #composer{margin:0}
+.floating #composer textarea{min-height:42px}
+#error{color:#ffad91}
+.storage{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:#a6b5bc}
+.storage output{color:var(--cyan)}
+.storage button{padding:6px 10px}
+#historyDialog{width:min(1080px,94vw);max-width:94vw;padding:20px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-sizing:border-box}
+#historyDialog::backdrop{background:#03070acc}
+#historyDialog header{margin-bottom:10px}
+.noteBrowser{display:grid;grid-template-columns:minmax(240px,31%) 1fr;gap:14px;height:65vh}
+.noteBrowser>div{display:flex;flex-direction:column;min-height:0;gap:10px;min-width:0}
+#historySearch{background:var(--bg);color:white;border:1px solid var(--line);border-radius:6px;padding:10px}
+#historyList{overflow:auto}
+#historyList button{display:block;text-align:left;color:inherit;background:transparent;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow-wrap:anywhere}
+#historyList button:hover,#historyList [aria-current=true]{border-color:var(--cyan);background:#143636}
+#historyList small{display:block}
+#historyFrame{border:0;border-radius:8px;width:100%;flex:1;background:#fff}
+#storagePath,#selectedPath{overflow-wrap:anywhere;user-select:all}
+#historyError{color:#ffad91}
+#historyActions[hidden],#historyFrame[hidden],#retrySave[hidden]{display:none}
+#historyList button[aria-current=true]{border-color:var(--cyan);background:#143636}
+@media(max-width:740px){.noteBrowser{grid-template-columns:1fr;grid-template-rows:34% 1fr}.noteBrowser .row{gap:6px}}
+#options{margin:0 0 16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#options summary{cursor:pointer;font-weight:bold}
+#options .row{margin:12px 0}
+#options input{flex:1;min-width:180px;background:#0b1013;border:1px solid var(--line);border-radius:6px;padding:9px;color:white}
+#progress{color:var(--cyan);display:block}
+article details{font-size:13px;cursor:pointer;color:#a6b5bc}
+.study{border-left:3px solid var(--cyan);padding:0 12px;overflow-wrap:anywhere}
+.study details{cursor:pointer;margin:10px 0}
+.study summary{font-weight:bold}
+.study ul{border-left:2px solid #528b85;margin-left:8px;padding-left:20px}
+.study li{margin:6px 0}
+#preview{position:relative}
+#region{position:absolute;pointer-events:none;border:2px dashed var(--cyan);background:#33d6d114}
+#crop{margin-top:12px}
+#crop input{width:100px;accent-color:var(--cyan)}
+.floating{padding:12px;display:flex;flex-direction:column;height:100dvh;gap:10px}
+.floating #log{flex:1;height:auto;min-height:0}
+.floating button{padding:8px 12px}
+.floating #shot{flex:1}
+@media(max-width:800px){.grid{display:flex;flex-direction:column-reverse}#log{height:36vh}video{height:32vh}}
+</style>
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/reader.css"><main class="studio">
+<header><div><a href="/">← 项目库</a><h1>实时记录</h1></div>
+<div class="row"><input id="title" aria-label="笔记标题" value="视频学习笔记">
+<button class="secondary" id="original" disabled>查看原文</button>
+<button class="secondary" id="ai" disabled>AI 整理</button>
+<button class="primary" id="readLive" disabled>阅读笔记</button>
+<select id="format" aria-label="导出格式"><option value="html">HTML 图文</option><option value="md">Markdown 图文</option><option value="txt">TXT 纯文字</option><option value="copy">复制 Markdown</option></select>
+<button class="secondary" id="save" disabled>导出当前版本 ↓</button></div></header>
+<div class="storage">
+<button class="secondary" id="historyButton" data-icon="history">历史笔记</button>
+<output id="autoState">本地自动保存</output>
+<button hidden id="retrySave" class="secondary">重试保存</button>
+<span id="storagePath"></span><button class="secondary" id="openRoot">打开目录 ↗</button>
+</div>
+<details id="options">
+<summary>AI 整理设置</summary>
+<div class="row">
+<select id="depth" aria-label="整理模式"><option value="clean">原文纠错</option><option value="quick" selected>快速笔记</option><option value="fine">精细笔记</option><option value="deep">深度整理 · 含思维导图</option><option value="personal">只答疑和润色随记</option></select>
+<select id="domain" aria-label="课程领域"><option value="general">通用词库</option><option value="java">Java 后端</option><option value="web">前端开发</option><option value="ml">机器学习</option></select>
+<input id="terms" maxlength="500" aria-label="自定义术语" placeholder="自定义术语，用逗号分隔，如 Redis、Key、Value">
+<select id="graphics" aria-label="截图处理"><option value="off">截图仅插图</option><option value="ocr">本机提取截图文字</option><option value="vision">发送截图给视觉模型</option></select>
+</div>
+<small id="policy"></small>
+</details>
+<output id="progress" aria-live="polite"></output>
+<div class="grid">
+<section id="timeline"><div class="row"><strong data-icon="note"><span id="log-title">记录时间线</span></strong><span id="state">准备中</span></div>
+<form id="composer">
+<textarea rows="2" id="memo" maxlength="1500" aria-label="随手记" placeholder="写下疑问或想法，Ctrl + Enter 记下"></textarea>
+<div class="row"><select id="kind" aria-label="随记类型"><option value="question">提问 · AI 解答</option><option value="idea">想法 · AI 润色</option><option value="private">仅保存</option></select>
+<span id="memoAt"></span><button class="primary" id="addMemo" disabled>记下</button></div>
+</form>
+<div id="log"></div></section>
+<section class="capture">
+<div class="row capture-title"><strong data-icon="screen">视频预览</strong>
+<button class="secondary" id="desktop">透明悬浮窗 ↗</button>
+<button class="secondary" id="float">浏览器悬浮窗 ↗</button></div>
+<div class="row">
+<select id="mode" aria-label="记录来源"><option value="audio">语音转写</option><option value="dual">语音 + 字幕校对</option><option value="ocr">画面字幕 · OCR</option></select>
+<select id="lang" aria-label="转写语言和模型"><option value="zh-plus">中文增强 · Paraformer</option><option value="zh">中文 · Whisper</option><option value="auto">自动识别 · Whisper</option><option value="en">英文 · Whisper</option></select>
+<input type="file" accept="video/*" id="file" hidden>
+<button class="secondary" id="local" disabled>选择本地视频</button>
+<button class="secondary" id="share" disabled>共享标签页</button>
+<button class="secondary" id="tabShare" hidden>共享标签页</button>
+</div>
+<div id="pairing" hidden>
+<strong>连接 Chrome / Edge 扩展</strong>
+<p>首次使用，在浏览器扩展管理页打开开发者模式，选择「加载已解压的扩展程序」，选中下方打开的文件夹。</p>
+<div class="row"><button class="secondary" id="extensionFolder">打开扩展目录 ↗</button><button class="secondary" id="copyCode">复制配对码</button><button class="secondary" id="cancelPair">取消</button></div>
+<input readonly id="pairCode" aria-label="一次性配对码">
+<p>在视频标签页点击 Video Note 扩展，粘贴配对码后开始记录。配对码 5 分钟内有效，仅在自己的电脑上使用。</p>
+</div>
+<div id="tabState" role="status" hidden></div>
+<div id="crop" hidden>
+<div class="row"><label>字幕中心高度 <input id="center" type="range" min="5" max="95" value="86"></label>
+<label>区域大小 <input id="height" type="range" min="5" max="45" value="14"></label>
+<label>宽度 <input id="width" type="range" min="30" max="100" value="90"></label>
+<label><input id="outline" type="checkbox" checked> 显示识别框</label></div>
+<small>将虚线框中心对准一行字幕，尽量排除课件文字和播放器控件。<span id="engine"></span></small></div>
+<div id="preview"><video playsinline controls></video><div class="preview-empty"><span data-icon="video"></span>选择视频或共享画面后，在这里预览</div><div id="region" hidden></div></div>
+<div class="row"><button class="primary" id="toggle" disabled>开始记录</button>
+<button class="primary" id="shot" disabled>＋ 截图插入</button>
+<button class="secondary" id="stop" disabled>结束记录</button>
+<span id="clock">00:00</span></div>
+<p id="hint">正在检查本地识别模型…</p>
+<details class="guide"><summary>录制与保存说明</summary>
+<p id="sourceHelp">选择本地视频或共享视频标签页（语音模式需共享音频），再到悬浮窗点「开始记录」。暂停记录时视频可继续播放。共享计时不含暂停时长，本地文件按视频进度标记。</p>
+<small>原文、截图和整理稿自动保存到本机历史笔记。点「AI 整理」后按上方设置发送内容。关闭前请等待保存完成。</small>
+</details><div id="error" role="alert"></div>
+</section></div></main>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+<header><h2 id="historyTitle">历史笔记</h2><div class="row"><button class="secondary" id="reloadHistory">刷新</button><button class="primary" id="closeHistory">返回实时记录</button></div></header>
+<div id="noteBrowserHost"></div>
+</dialog>
+<script src="/icons.js"></script>
+<script src="/captions.js"></script>
+<script src="/notebook.js"></script>
+<script src="/note-content.js"></script>
+<script src="/outline.js"></script>
+<script src="/handout.js"></script>
+<script src="/vendor/markdown-it.min.js"></script>
+<script src="/reader.js"></script>
+<script src="/live.js"></script>
+<script src="/desktop.js"></script>
+<script src="/tab.js"></script>
+<script src="/history-browser.js"></script>
+<script src="/history.js"></script>
+</html>

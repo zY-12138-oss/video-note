@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>
+body{width:298px;margin:0;padding:20px;background:#f7f7fc;color:#282450;font:14px/1.65 "Microsoft YaHei",sans-serif}
+strong{font-size:17px}p{color:#59617b;font-size:13px}button,input{width:100%;box-sizing:border-box;border:1px solid #d9d5fb;padding:10px;border-radius:9px;font:inherit}
+button{margin-top:12px;border:none;background:#6255db;color:white;cursor:pointer}button:disabled{opacity:.55}#stop{background:#bd4055}
+#error{color:#af3046;overflow-wrap:anywhere}
+</style>
+<strong>Video Note · 标签页记录</strong>
+<div id="setup"><p>从桌面版「实时记录 → 共享标签页」复制配对码。仅共享当前标签页，切换标签页后仍会继续。请关闭无关内容。</p>
+<input id="code" aria-label="一次性配对码" placeholder="粘贴一次性配对码" autocomplete="off">
+<button id="start">开始记录当前标签页</button></div>
+<div id="active" hidden><p>正在共享先前选择的标签页。暂停笔记时，预览仍会继续。</p><button id="stop">结束共享并保存笔记</button></div>
+<p id="error" role="alert"></p><script src="popup.js"></script></html>
