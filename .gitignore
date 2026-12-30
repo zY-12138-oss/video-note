@@ -3,3 +3,10 @@ __pycache__/
 node_modules/
 *.log
 dist/
+.idea/
+promo/
+.env
+.env.*
+!.env.example
+*.pyc
+*.sqlite*

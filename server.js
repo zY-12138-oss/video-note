@@ -2,12 +2,12 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const platform = require("./platform");
-const login = require("./login");
-const media = require("./media");
-const {study} = require("./study");
+const platform = require("./src/platform/platform");
+const login = require("./src/platform/login");
+const media = require("./src/media/media");
+const {study} = require("./src/ai/study");
 const NoteContent=require("./public/note-content");
-const paraformer = require("./paraformer");
+const paraformer = require("./src/media/paraformer");
 const { URL } = require("url");
 
 const ROOT = __dirname;
@@ -18,8 +18,8 @@ const jobs = new Set();
 let queue = Promise.resolve();
 
 fs.mkdirSync(DATA, { recursive: true });
-const library = require("./library").openLibrary(DATA);
-const liveHistory = require("./live-history").createHistory(DATA);
+const library = require("./src/database/library").openLibrary(DATA);
+const liveHistory = require("./src/services/live-history").createHistory(DATA);
 const {get: projectById, save: saveProject} = library;
 function id() { return crypto.randomUUID(); }
 function json(res, status, payload) {
@@ -314,7 +314,7 @@ const server = http.createServer(async (req, res) => {
       if (req.headers.origin!=="http://"+host || req.headers["content-type"]!=="application/json")
         return json(res,403,{error:"请从本机页面操作"});
       const data=JSON.parse((await body(req)).toString());
-      const overlay=require("./overlay");
+      const overlay=require("./src/services/overlay");
       if(data.open) return overlay.open(res,data.id);
       overlay.update(data);
       return json(res,200,{});
@@ -329,7 +329,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method==="POST" && url.pathname==="/api/live/ocr") {
       if (req.headers.origin!=="http://"+host) return json(res,403,{error:"请从本机页面操作"});
-      return json(res,200,await require("./ocr").recognize(await body(req),url.searchParams.get("page")==="1"));
+      return json(res,200,await require("./src/media/ocr").recognize(await body(req),url.searchParams.get("page")==="1"));
     }
     if (req.method==="POST" && ["/api/live/audio","/api/live/polish"].includes(url.pathname)) {
       if (req.headers.origin!=="http://"+host) return json(res,403,{error:"请从本机页面操作"});

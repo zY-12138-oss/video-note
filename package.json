@@ -12,7 +12,7 @@
     "test:desktop": "electron . --desktop-smoke",
     "predist": "node -e \"require('electron')\"",
     "dist": "electron-builder --win nsis --x64",
-    "test": "node --test"
+    "test": "node --test \"tests/*.test.js\""
   },
   "build": {
     "appId": "local.videonote.desktop",
@@ -20,15 +20,13 @@
     "electronDist": "node_modules/electron/dist",
     "npmRebuild": false,
     "files": [
-      "*.js",
-      "!*.test.js",
+      "server.js",
+      "src/**/*.js",
       "public/**/*",
       "desktop/**/*",
       "extension/**/*",
-      "ocr.ps1",
-      "overlay.ps1",
-      "paraformer.py",
-      "subtitle_ocr.py",
+      "scripts/windows/*.ps1",
+      "scripts/python/*.py",
       "data/ocr/**/*",
       "data/paraformer/**/*",
       "!**/__pycache__/**",

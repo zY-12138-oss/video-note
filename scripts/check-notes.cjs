@@ -10,7 +10,7 @@ const server=require("../server");
   try{
     await new Promise(r=>server.listen(0,"127.0.0.1",r));
     const origin="http://127.0.0.1:"+server.address().port;
-    const db=require("../library").openLibrary(dir);
+    const db=require("../src/database/library").openLibrary(dir);
     db.save({id:"fixture",title:"视频项目",status:"completed",processing:{message:"完成"},
       sourceType:"file",transcript:[{startTime:5,text:"不应收录的字幕"}],note:{title:"视频项目",summary:"章节总结",
       chapters:[{title:"添加字段 · 00:26",startTime:26,summary:"语法",points:["[00:26] ALTER TABLE"]}],
